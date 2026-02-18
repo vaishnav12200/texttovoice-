@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#667eea">
+    <title>Advanced Text to Speech</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Splash Screen -->
+    <div class="splash-screen" id="splashScreen">
+        <div class="mic-container">
+            <div class="mic-icon">
+                <div class="mic-body"></div>
+                <div class="mic-stand"></div>
+            </div>
+            <div class="sound-waves">
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+        <h2 class="splash-text">Advanced Text to Speech</h2>
+        <div class="loading-dots">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div class="app-container" id="appContainer" style="display: none;">
+        <!-- Theme Toggle -->
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">
+            <span class="sun-icon">☀️</span>
+            <span class="moon-icon" style="display: none;">🌙</span>
+        </button>
+
+        <div class="container">
+            <!-- Header with animated title -->
+            <div class="app-header">
+                <h1 class="animated-title">🎙️ Advanced Text to Speech</h1>
+                <p class="subtitle">Transform your words into lifelike speech</p>
+            </div>
+
+            <!-- Tab Navigation -->
+            <div class="tab-navigation">
+                <button class="tab-btn active" onclick="switchTab('text')" data-tab="text">
+                    <span class="tab-icon">📝</span>
+                    Text to Speech
+                </button>
+                <button class="tab-btn" onclick="switchTab('record')" data-tab="record">
+                    <span class="tab-icon">🎤</span>
+                    Voice Record
+                </button>
+                <button class="tab-btn" onclick="switchTab('history')" data-tab="history">
+                    <span class="tab-icon">📚</span>
+                    History
+                </button>
+            </div>
+
+            <!-- Text to Speech Tab -->
+            <div class="tab-content active" id="textTab">
+                <div class="textarea-container">
+                    <textarea id="text" placeholder="Type or paste your text here... ✨"></textarea>
+                    <div class="text-stats">
+                        <span id="wordCount">0 words</span> • 
+                        <span id="charCount">0 characters</span> • 
+                        <span id="readTime">0 min read</span>
+                    </div>
+                </div>
+
+                <!-- Text Enhancement Tools -->
+                <div class="text-tools">
+                    <button class="tool-btn" onclick="transformText('upper')" title="Uppercase">
+                        <span>AA</span>
+                    </button>
+                    <button class="tool-btn" onclick="transformText('lower')" title="Lowercase">
+                        <span>aa</span>
+                    </button>
+                    <button class="tool-btn" onclick="transformText('title')" title="Title Case">
+                        <span>Aa</span>
+                    </button>
+                    <button class="tool-btn" onclick="clearText()" title="Clear">
+                        <span>🗑️</span>
+                    </button>
+                    <button class="tool-btn" onclick="copyText()" title="Copy">
+                        <span>📋</span>
+                    </button>
+                </div>
+                
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="voice">🎭 Voice</label>
+                        <select id="voice"></select>
+                    </div>
+                    <div class="control-group">
+                        <label for="rate">⚡ Speed</label>
+                        <select id="rate">
+                            <option value="0.5">0.5x</option>
+                            <option value="0.75">0.75x</option>
+                            <option value="1" selected>1x</option>
+                            <option value="1.25">1.25x</option>
+                            <option value="1.5">1.5x</option>
+                            <option value="2">2x</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label for="pitch">🎵 Pitch</label>
+                        <select id="pitch">
+                            <option value="0.5">Low</option>
+                            <option value="1" selected>Normal</option>
+                            <option value="1.5">High</option>
+                            <option value="2">Very High</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="speak-btn" onclick="speak()">
+                        <span class="btn-icon">▶</span> Speak
+                    </button>
+                    <button class="stop-btn" onclick="stop()" id="stopBtn" disabled>
+                        <span class="btn-icon">⏹</span> Stop
+                    </button>
+                    <button class="download-btn" onclick="downloadAudio()" id="downloadBtn">
+                        <span class="btn-icon">💾</span> Download
+                    </button>
+                </div>
+
+                <button class="info-btn" id="infoBtn" style="display: none;" onclick="getMoreInfo()"></button>
+
+                <div class="status" id="status">
+                    <div class="status-animation"></div>
+                    Speaking...
+                </div>
+            </div>
+
+            <!-- Voice Record Tab -->
+            <div class="tab-content" id="recordTab">
+                <div class="record-section">
+                    <div class="record-animation" id="recordAnimation">
+                        <div class="record-circle"></div>
+                        <div class="pulse-ring"></div>
+                        <div class="pulse-ring delay-1"></div>
+                    </div>
+                    <h3 class="record-title">Voice to Text</h3>
+                    <p class="record-subtitle">Click the button and start speaking</p>
+                    
+                    <button class="record-btn" id="recordBtn" onclick="toggleRecording()">
+                        <span class="mic-icon-btn">🎤</span>
+                        <span class="record-text">Start Recording</span>
+                    </button>
+
+                    <div class="language-select">
+                        <label for="speechLang">🌍 Language</label>
+                        <select id="speechLang">
+                            <option value="en-US">English (US)</option>
+                            <option value="en-GB">English (UK)</option>
+                            <option value="es-ES">Spanish</option>
+                            <option value="fr-FR">French</option>
+                            <option value="de-DE">German</option>
+                            <option value="it-IT">Italian</option>
+                            <option value="pt-PT">Portuguese</option>
+                            <option value="hi-IN">Hindi</option>
+                            <option value="zh-CN">Chinese</option>
+                            <option value="ja-JP">Japanese</option>
+                        </select>
+                    </div>
+
+                    <div class="transcription" id="transcription">
+                        <p class="transcription-placeholder">Your transcribed text will appear here...</p>
+                    </div>
+
+                    <button class="use-text-btn" id="useTextBtn" style="display: none;" onclick="useTranscription()">
+                        ✅ Use This Text
+                    </button>
+                </div>
+            </div>
+
+            <!-- History Tab -->
+            <div class="tab-content" id="historyTab">
+                <div class="history-header">
+                    <h3>📚 Your History</h3>
+                    <button class="clear-history-btn" onclick="clearHistory()">🗑️ Clear All</button>
+                </div>
+                <div class="history-list" id="historyList">
+                    <div class="empty-history">
+                        <div class="empty-icon">📭</div>
+                        <p>No history yet</p>
+                        <p class="empty-subtitle">Your spoken texts will appear here</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Information Modal -->
+            <div class="modal" id="infoModal">
+                <div class="modal-content">
+                    <span class="close-btn" onclick="closeModal()">&times;</span>
+                    <h2 id="modalTitle">Information</h2>
+                    <div id="modalBody" class="modal-body">
+                        <div class="loader"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Floating particles background -->
+        <div class="particles" id="particles"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
